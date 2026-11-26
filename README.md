@@ -11,7 +11,11 @@ Ein schlichter Habit Tracker als Web-App fürs iPhone. Läuft komplett im Browse
   - `10.000 Schritte`, `2 Gläser`, `5,2 km` → Zahl mit Einheit
   - `gut`, `müde` … → Text
 - Danach merkt sich die App Kategorie, Typ und Einheit. Ja/Nein-Habits lassen sich auf der Startseite mit **einem Tipp** abhaken (inkl. 🔥-Serie und Wochenübersicht).
-- **Einträge nachtragen** (Zeitpunkt frei wählbar), mit optionaler Notiz, bearbeiten und löschen.
+- **Nachtragen für die letzten 7 Tage**:
+  - Im Eintragsformular gibt es eine Tagesleiste (Fr … Gestern, Heute) – ein Tipp setzt das Datum, die Uhrzeit bleibt.
+  - Bei Ja/Nein-Habits auf der Startseite einfach einen der 7 Wochenpunkte antippen → als erledigt nachgetragen (nochmal tippen = entfernen, mit Rückfrage).
+  - Ältere Daten weiterhin über das Feld „Zeitpunkt“ frei wählbar.
+- Einträge mit optionaler Notiz, bearbeiten und löschen.
 - **Statistik**
   - Liniendiagramm über 7 T / 30 T / 90 T / 1 J / Alles (ab ~4 Monaten automatisch Wochenwerte)
   - **Mehrere Kategorien überlagern**: zwei Einheiten → zwei Y-Achsen (links/rechts), mehr Einheiten → normalisiert (0–100 %); optional manuell normalisieren

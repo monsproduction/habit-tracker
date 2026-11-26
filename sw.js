@@ -4,7 +4,7 @@
    Hinweis: Die getrackten Daten liegen NICHT hier, sondern im localStorage der App. */
 
 const CACHE_PREFIX = 'habittracker-';
-const CACHE = CACHE_PREFIX + 'v1';
+const CACHE = CACHE_PREFIX + 'v2';
 const ASSETS = [
   './',
   './index.html',

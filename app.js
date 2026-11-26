@@ -1,7 +1,7 @@
 'use strict';
 /* Habit Tracker – alle Daten bleiben lokal auf dem Gerät (localStorage). Keine Server, kein Tracking. */
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const KEY = 'habittracker.data';          // Hauptdaten
 const KEY_BAK = 'habittracker.data.bak';  // automatische Tageskopie (Schutz vor Programmfehlern)
 const KEY_BAK_DAY = 'habittracker.data.bakDay';
@@ -313,7 +313,8 @@ function weekDots(h) {
     const d = addDays(new Date(), -i);
     const k = dayKey(d);
     const cls = byDay[k] === true ? 'yes' : byDay[k] === false ? 'no' : '';
-    out += `<div class="${i === 0 ? 'today' : ''}"><i class="${cls}"></i>${d.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</div>`;
+    const label = i === 0 ? 'heute' : fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' });
+    out += `<button class="${i === 0 ? 'today' : ''}" data-action="toggle-day" data-id="${h.id}" data-day="${k}" aria-label="${esc(h.name)} ${label}"><i class="${cls}"></i>${d.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</button>`;
   }
   return out + '</div>';
 }
@@ -351,6 +352,11 @@ function openEntrySheet(opts = {}) {
       ${editing ? '' : '<div class="chips scroll" id="es-chips"></div>'}
       <div id="es-value"></div>
       <div class="group">
+        <div class="daypick" id="es-days">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
+          const d = addDays(new Date(), -i);
+          const top = i === 0 ? 'Heute' : i === 1 ? 'Gestern' : d.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2);
+          return `<button type="button" data-day="${dayKey(d)}"><small>${top}</small><b>${d.getDate()}.</b></button>`;
+        }).reverse().join('')}</div>
         <label class="field"><span>Zeitpunkt</span><input type="datetime-local" id="es-ts" value="${toLocalInput(editing ? editing.ts : new Date())}"></label>
         <label class="field"><span>Notiz</span><input id="es-note" placeholder="optional" autocomplete="off" value="${esc(editing ? editing.note || '' : '')}"></label>
       </div>
@@ -508,6 +514,18 @@ function openEntrySheet(opts = {}) {
       render();
       toast(created ? `„${h.name}“ angelegt – Typ${h.unit ? ' & Einheit' : ''} gemerkt` : `${h.name}: ${formatValue(h, value)} gespeichert`);
     }
+
+    // Schnellauswahl der letzten 7 Tage: setzt das Datum, die Uhrzeit bleibt
+    const tsEl = $('#es-ts', sheet), daysEl = $('#es-days', sheet);
+    const markDay = () => $$('button', daysEl).forEach((b) => b.classList.toggle('on', tsEl.value.slice(0, 10) === b.dataset.day));
+    $$('button', daysEl).forEach((b) => (b.onclick = () => {
+      const time = tsEl.value.slice(11, 16) || toLocalInput(new Date()).slice(11, 16);
+      tsEl.value = `${b.dataset.day}T${time}`;
+      markDay();
+    }));
+    tsEl.addEventListener('input', markDay);
+    tsEl.addEventListener('change', markDay);
+    markDay();
 
     $('#es-save', sheet).onclick = doSave;
     const del = $('#es-del', sheet);
@@ -1098,6 +1116,26 @@ const ACTIONS = {
     if (navigator.vibrate) navigator.vibrate(15);
     const { cur } = streaks(h);
     toast(cur > 1 ? `✓ ${h.name} – ${cur} Tage in Folge 🔥` : `✓ ${h.name}`);
+  },
+  'toggle-day': async (el) => {
+    const h = habitById(el.dataset.id);
+    const k = el.dataset.day;
+    const isToday = k === dayKey(new Date());
+    const label = isToday ? 'heute' : 'am ' + fmtDate(keyToDate(k), { weekday: 'long', day: 'numeric', month: 'long' });
+    const done = state.entries.filter((e) => e.habitId === h.id && e.value === true && dayKey(e.ts) === k);
+    if (done.length) {
+      if (!(await confirmAsk('Nicht erledigt?', `„${h.name}“ ${label} wieder entfernen?`, 'Entfernen', true))) return;
+      state.entries = state.entries.filter((e) => !done.includes(e));
+      save(); render();
+      toast('Eintrag entfernt');
+      return;
+    }
+    const ts = isToday ? new Date() : keyToDate(k);
+    if (!isToday) ts.setHours(12, 0, 0, 0);
+    state.entries.push({ id: uid(), habitId: h.id, ts: ts.toISOString(), value: true });
+    save(); render();
+    if (navigator.vibrate) navigator.vibrate(15);
+    toast(isToday ? `✓ ${h.name}` : `✓ ${h.name} ${label} nachgetragen`);
   },
   'hist-filter': (el) => { ui.histFilter = el.dataset.id || null; ui.histLimit = 150; render(); },
   'hist-more': () => { ui.histLimit += 300; render(); },

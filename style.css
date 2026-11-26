@@ -147,7 +147,9 @@ main {
 .check.done { background: var(--c); color: #fff; }
 .plus { border-color: var(--fill); background: var(--fill); color: var(--accent); }
 .weekdots { display: flex; justify-content: space-between; gap: 4px; }
-.weekdots div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); }
+.weekdots button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); padding: 2px 0; }
+.weekdots button:active i { transform: scale(0.85); }
+.weekdots i { transition: transform .1s; }
 .weekdots i { width: 22px; height: 22px; border-radius: 11px; background: var(--fill); display: block; }
 .weekdots i.yes { background: var(--c); }
 .weekdots i.no { background: transparent; border: 2px solid var(--fill); }
@@ -161,6 +163,13 @@ main {
 .examples { display: grid; gap: 8px; text-align: left; }
 .examples button { background: var(--card); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; }
 .examples button span:last-child { color: var(--muted); }
+
+.daypick { display: flex; gap: 4px; padding: 10px 12px; }
+.daypick button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; border-radius: 10px; background: var(--fill); }
+.daypick small { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.daypick b { font-size: 15px; }
+.daypick button.on { background: var(--accent); color: #fff; }
+.daypick button.on small { color: rgba(255,255,255,.85); }
 
 /* ---------- Verlauf ---------- */
 .dayhead { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; margin: 18px 16px 6px; }
